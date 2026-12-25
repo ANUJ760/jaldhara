@@ -8,8 +8,12 @@ from .db.init_db import init_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Run db init scripts
-    await init_db()
+    # Startup: Try to run db init scripts, skip if DB unavailable
+    try:
+        await init_db()
+    except Exception as e:
+        import logging
+        logging.warning(f"Database initialization skipped (DB unavailable): {e}")
     yield
     # Shutdown logic
 
